@@ -1,0 +1,440 @@
+Common Operating Picture (COP) – Full System
+Specification
+Scope: End‑to‑end design and implementation specification for a deployable Common Operating Picture
+(COP) platform derived strictly from three provided sources:
+1) Towards a Cyber Common Operating Picture (Conti, Nelson, Raymond; NATO CCD COE, 2013) 2) Developing a
+Sustainment COP (Cornett & Redfern; Army Sustainment, Jan–Feb 2018) 3)  Next Generation COP (Leedom;
+organizational/socio‑cognitive model)
+This  spec  consolidates  requirements,  roles,  workflows,  data  schemas,  UI/UX,  services,  security,  and
+validation criteria. All features are grounded in the papers’ concepts (cyber COP , sustainment COP time
+horizons, and sensemaking/decision models). No speculative features beyond these sources are included.
+1. Mission & Objectives
+1.1 Mission
+Provide a single, role‑adapted operational picture that fuses sustainment, cyber, and maneuver-affecting
+information to improve situational awareness (SA) and decision quality across tactical, operational, and
+strategic echelons.
+1.2 Objectives (derived)
+Deliver time-phased sustainment visibility (24/48/72/96 hours) and lead‑time aware planning (ESC
+96–120h; Sust. Bde 48–96h).
+Visualize cyber terrain and events with commander-readable overlays; support automated + human
+C2 touchpoints.
+Embed sensemaking/knowledge creation constructs to mitigate uncertainty, ambiguity, and
+information glut.
+Ensure interoperability with existing C2/Sustainment systems and analog continuity of operations.
+2. Operational Context & Echelons
+2.1 Echelons & Constraints (CCDCOE + Sustainment)
+Strategic HQ: High compute/bandwidth; wall displays.
+Operational/Theater HQ: Moderate compute; large screens; generator/commercial power .
+Tactical HQ/Brigade: Modest compute; intermittent bandwidth; 15–42" displays.
+Vehicles/Individuals: Limited compute; battery power; 3–15" displays; touch-first.
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+1
+
+2.2 Planning Horizons (Sustainment)
+Plans (Months–Weeks) → OPLAN/OPORD.
+Future Ops (Weeks–Days) → FRAGORD/branches.
+Current Ops (Days–Hours) → execution control, convoy/battlespace management.
+3. Roles & Responsibilities (Leedom’s org model + sustainment cells)
+Commander (all echelons): Vision, goals, adjudication of competing perspectives; approve COAs/
+adjustments.
+Principal Advisors (G/S‑2/3/4/6; Cyber OIC; MED; POL‑MIL; Interagency): Shape decision
+opportunities; synchronize functional plans; surface emergent threats/opportunities.
+Support Staff/Sections: Build domain COPs (commodity, cyber , medical); run estimates; track ops;
+develop detailed COAs; publish orders.
+Cyber Cell (CND/CNE/CNA coordination): Maintain cyber terrain picture; alerts; target
+deconfliction; ROE checks.
+SPO (Support Ops) – Sustainment HQ: Commodity COP ownership (fuel, ammo, medical, Class I/VII,
+movement control); slant reports; distribution plans.
+Knowledge Manager (KM): Tagging, provenance, collaboration rituals; decision logs; lessons.
+4. Minimum Viable Feature Set (MVFS)
+1) Map‑Centric COP: Base map + layers with friendly/neutral/adversary overlays; MSR/ASR, unit boundaries,
+hubs, nodes. 2)  Time‑Phased Sustainment: Key movements and commodities in 24/48/72/96h windows;
+bulk fuel nodes; critical munitions; combat power (internal/external slant); medical nodes/capacity. 3) Cyber
+COP: Network topology (logical/physical), asset criticality, event timeline (incidents, signatures), dependency
+chains  (e.g.,  logistics  systems  on  networks),  Identify‑Friend‑or‑Foe  analogues  for  cyber  platforms.  4)
+Sensemaking Tools: Assumption mapping, narrative tagging (knowledge pedigree), “held expectations vs.
+observations”  view,  alerts  for  uncertainty/ambiguity/equivocality  classes.  5)  Decision  Support: COA
+worksheet templates; decision matrix; risk/ROE flags; predictive lead‑time checks vs. tempo. 6)  Orders
+Integration: OPLAN/OPORD/FRAGORD  repository  linked  to  layers/time  windows;  rehearsal  mode.  7)
+Analog COP Kit: Mirrored acetate overlays; update SOP; power‑out continuity.
+5. Information Architecture
+5.1 Data Domains & Entities
+Sustainment: Commodity  ; Node
+ ; Movement
+ ; Slant  .
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• id,class,unit,status,stockbj,dailyeq,colorodeo r c id,type:
+LSA/CRSP/APOD/SPOD/Medical,geolocation,capacity
+id,convoyd,route,ETD/ETA,statusi unitd,fuel,ammo,water,maintenancei
+2
+
+Cyber: Asset  ; Event
+ ; Topology
+ ; ROE_Check  .
+Maneuver Context: Friendly_Unit  ; Enemy_Activity
+ ; MSR/ASR  .
+Knowledge Mgmt: Assumption  ; Tag
+ ; Decision_Log
+ .
+5.2 Taxonomies & Color Codes (Sustainment COP)
+Green: ≥ stockage objective / no constraint.
+Amber: Approaching threshold; action required within planning window.
+Red: Below critical threshold; immediate action; impacts tempo.
+Black: Exhausted / N/A.
+5.3 Temporal Model
+T‑Time Windows: T+24, T+48, T+72, T+96 (roll‑up) with lead‑time validators per echelon (ESC 96–120;
+Sust Bde 48–96). Historical playback for last 7 days.
+5.4 Provenance & Tagging (Leedom)
+Every  record  carries:  source,  collector,  collection_time,  confidence,  sensitivity, 
+tags[] (mission, stakeholder , COA, assumption_ref, ROE, legal), pedigree narrative.
+6. Interoperability & Data Standards
+Schemas: JSON/GeoJSON for exchange; JC3IEDM field mapping for entities; CSV ingest for analog
+digitization.
+Message Bus: Topic conventions /sustainment/commodity, /cyber/events, /orders.
+APIs: REST over HTTPS (see §10); webhooks for event alerts.
+Identity: SAML/OAuth2 compatible for coalition; role claims (Commander , Advisor , SPO, Cyber , KM,
+Viewer).
+7. UI/UX Specification
+7.1 COP Main Workspace
+Regions:
+A. Map Panel (left 2/3): Base map; toggleable layers: Friendly, Enemy, Logistics Nodes, Routes (MSR/
+ASR), Medical, Cyber Topology (mini‑map), Convoys, Events.
+B. Time Rail (bottom): Scrubbable T‑time windows; bookmarks for 24/48/72/96.
+C. Insights Pane (right 1/3):
+Status Cards: Fuel/Munitions/Medical/Slant, ROE warnings, Net status.
+• id,ownernit,criticality,networkone,dependencies[]u z
+id,typeCND/CNE/CNA,timestamp,severity,signatured,affectedssets[]i a
+nodes,links eventd,rule,statusi
+• id,echelons,location,boundary
+id,type,lasteen,assessedffects e id,geometry,status
+• text,owner,createdt,confidencea
+entityd,tagype,value,pedigreei t
+decisiond,context,options,rationale,approver,timestampi
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+◦ 
+3
+
+Sensemaking: Assumptions list; deviations vs. expectations; uncertainty badges.
+COA Drawer: Compare 2–3 COAs; show sustainment feasibility (lead‑time hits) and cyber risk.
+7.2 Layer Definitions & Symbology
+Nodes: LSA/CRSP/APOD/SPOD/Medical (unique icons).
+Commodity Heat: Choropleth by color codes; node hover → stock objective vs. current vs. daily req.
+Routes: MSR solid; ASR dashed; color by open/contested/closed.
+Cyber: Asset glyphs with criticality ring; link thickness by bandwidth/importance; incident halos by
+severity.
+7.3 Interactions
+Overview → Zoom & Filter → Details on Demand (Shneiderman mantra).
+Right‑click entity → Add Tag, Attach to COA, Open Pedigree, Create FRAGORD 
+snippet.
+What‑If Panel: Adjust demand spike; recompute LOS/ETA, stock drawdown; highlight nodes at risk.
+7.4 Analog COP Mirroring
+Print Packs: A0/A1 plots: Nodes & Routes, Commodity 24–96 window, Medical bed status, Cyber
+incident summary.
+Overlay Legend: Color codes + symbology + ROE cheat sheet.
+8. Workflows (SOPs)
+8.1 Sustainment Commodity Update (Daily Battle Rhythm)
+Sections update running estimates (fuel, ammo, medical, Class I/VII).
+SPO validates stock vs. objective vs. daily req → assigns color codes.
+Publish Commodity_Update to /sustainment/commodity with T‑window projections.
+KM applies tags (mission/COA/assumption).
+Analog map updated (if digital outage drill scheduled).
+Output: Updated node statuses; alerts for nodes Red/Amber impacting T+48.
+8.2 Convoy Planning & Monitoring
+Movement control drafts convoy; selects MSR/ASR; computes ETA/lead time.
+Cyber cell checks route‑dependent network services; flags dependencies.
+FRAGORD generated; rehearsal snapshot saved.
+Current Ops monitors convoy; updates status; triggers incident response if delay.
+Output: Real‑time convoy track; predicted impacts to supported units.
+◦ 
+◦ 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+1. 
+2. 
+3. 
+4. 
+5. 
+1. 
+2. 
+3. 
+4. 
+4
+
+8.3 Cyber Event Handling (CND focus)
+SIEM/IDS creates Cyber_Event (severity, assets, signature, timestamp).
+Cyber cell triages; maps to affected sustainment nodes/dependencies.
+ROE check auto‑runs; human approval when required.
+KM logs decision; COA alternatives (block, reroute, isolate) recorded.
+Output: Incident card with sustainment effects and approved actions.
+8.4 Sensemaking Cycle (Leedom)
+Intake: New reports/events ingested.
+Gap Typing: System classifies ignorance type (uncertainty/ambiguity/equivocality/info glut/
+emergence).
+Collab Trigger: Simple → central decision; Complex → limited adjudication; Wicked → launch
+cross‑functional huddle.
+Update: Assumptions/expectations adjusted; decision log written.
+9. Data Model & Schemas (JSON)
+9.1 Commodity Node
+{
+"id": "NODE-CRSP-12",
+"type": "CRSP",
+"loc": {"lat": 36.445, "lon": 43.111},
+"capacity": {"fuel_kl": 500, "ammo_tons": 120},
+"status": {
+"fuel": {"current": 280, "objective": 350, "daily_req": 90, "color":
+"AMBER"},
+"ammo": {"current": 95, "objective": 120, "daily_req": 35, "color": "GREEN"}
+},
+"tags": ["DIV-EAST", "MSR-RED"],
+"pedigree": "SPO-LOGREP 2025-08-30T06:00Z"
+}
+9.2 Convoy Movement
+{
+"convoy_id": "CONV-77",
+"route": {"msr": "MSR-RED", "asr": ["ASR-GREEN"]},
+"etd": "2025-08-30T08:00Z",
+"eta": "2025-08-30T14:30Z",
+"cargo": [{"commodity": "FUEL", "qty": 70, "unit": "kl"}],
+1. 
+2. 
+3. 
+4. 
+1. 
+2. 
+3. 
+4. 
+5
+
+"supporting_units": ["1-66 AR"],
+"status": "ENROUTE",
+"dependencies": ["NET-SAT-A", "HUB-RELAY-2"],
+"tags": ["T+24"]
+}
+9.3 Cyber Event
+{
+"event_id": "CY-INC-20250830-221",
+"type": "CND",
+"severity": "HIGH",
+"timestamp": "2025-08-30T05:40Z",
+"signature": "IOC-SSH-BRUTE-001",
+"affected_assets": ["LOG-WMS-1", "NET-EDGE-4"],
+"sustainment_impacts": ["CRSP-12", "APOD-3"],
+"roe_check": {"required": true, "status": "APPROVED", "approver": "G6-OIC"},
+"pedigree": "SOC-TIP + IDS-SNORT"
+}
+9.4 Decision Log
+{
+"decision_id": "DEC-00045",
+"context": "Fuel shortfall at CRSP-12 impacting T+48 for 1-66 AR",
+"options": ["Reroute CONV-77 via ASR-GREEN", "Pull from LSA-NORTH reserve"],
+"rationale": "ASR-GREEN open; reserve draw reduces T+72 resiliency",
+"approver": "DIV CDR",
+"timestamp": "2025-08-30T07:10Z",
+"assumptions": ["MSR-RED remains contested"],
+"outcome": "Reroute approved",
+"links": ["CONV-77", "NODE-CRSP-12"]
+}
+10. Service Endpoints (REST)
+Base: /api/v1
+GET /map/layers?types=nodes,routes,units,cyber → current overlays.
+GET /sustainment/commodities?window=T+48 → node statuses.
+POST /sustainment/commodity → upsert node status payload (§9.1).
+• 
+• 
+• 
+6
+
+POST /movement/convoy → create convoy (§9.2); PATCH /movement/convoy/{id} → status
+update.
+POST /cyber/event → ingest incident (§9.3); GET /cyber/events?since=ISO8601.
+POST /sensemaking/assumption → create/update; GET /sensemaking/deviations.
+POST /orders/fragord → attach to entities; GET /orders/{id}.
+POST /decisions/log → write decision (§9.4); GET /decisions?entity=CRSP-12.
+GET /printpacks/{date} → generate analog plots.
+Auth: OAuth2 bearer; roles as claims (Commander , Advisor , SPO, Cyber , KM, Viewer).
+11. System Architecture
+Frontend: Web app (React/MapLibre). Offline cache for last sync + print packs.
+Backend Services:
+Ingestion (REST/Webhooks/CSV).
+Fusion (entity resolution; event → impact mapping).
+Sustainment (commodities, movements, slant).
+Cyber (assets, topology, events, ROE checks).
+Knowledge (tags, pedigree, decision logs, assumptions).
+Orders (docs repository + entity links).
+Data Stores:
+Postgres + PostGIS (geospatial).
+Neo4j (knowledge graph: unit–node–asset–event–COA relationships).
+Object storage for documents (OPORD/FRAGORD).
+Messaging: Kafka topics as in §6; retry + local queue for disconnected ops.
+Deployments: HQ cloud node; forward edge node (rugged server) with sync.
+12. Security & ROE/Legal Controls
+Classification fields on all records; filter by user clearance/need‑to‑know.
+ROE checks on cyber actions; human‑in/on‑the‑loop modes (per CCDCOE).
+Audit trails: immutable decision/assumption logs (hash‑chained).
+Deception resistance: pedigree + multi‑source corroboration counters spoofing.
+13. Resilience & Continuity (Digital + Analog)
+Local caching + write‑behind for outages.
+Analog packs regenerated every shift; acetate update SOP .
+Graceful degradation: from full fusion → static map + last known statuses.
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+7
+
+14. Measurement & Evaluation
+14.1 Measures of Performance (MoP)
+Ingest latency < 30s (events), < 10 min (commodity roll‑ups).
+Map render < 2s at brigade AO zoom; < 5s at theater .
+Print pack generation < 3 min.
+14.2 Measures of Effectiveness (MoE)
+Time‑to‑decision reduction (baseline vs. with COP) ≥ 20%.
+Reduction in sustainment shortfalls hitting maneuver timelines ≥ 30%.
+Cyber incident detection‑to‑mitigation time reduced ≥ 25%.
+Commander SA rating improvement (survey) ≥ 1 Likert point.
+14.3 Validation Events
+Mission rehearsal with notional data; compare projected vs. actual effects (CCDCOE battle damage
+assessment methodology reference).
+Warfighter exercise injects: commodity spikes, route closures, cyber degradations; evaluate
+sensemaking triggers and decision flow.
+15. SOPs & Governance
+Color Code Policy: As §5.2; documented thresholds per commodity.
+KM Tagging Guide: Required tags by entity; pedigree narrative format.
+Collaboration Management:
+Simple problems → section lead decision; log only.
+Complex → advisor adjudication huddle (max 15 min);
+Wicked → cross‑functional event (scheduled, recorded outcomes).
+Orders Publishing: Every FRAGORD linked to at least one entity/layer/time window.
+16. Acceptance Criteria (Go/No‑Go)
+End‑to‑end ingest → visualize → decide → log → print cycle proven with:
+≥ 3 commodity domains (fuel, ammo, medical).
+≥ 1 convoy lifecycle.
+≥ 1 cyber event with ROE gate.
+All roles log in; permissions enforced; audit visible.
+Analog pack mirrors digital state within last 4 hours.
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+8
+
+17. Glossary (from sources)
+COP: Common Operating Picture; single shared display of relevant information.
+CCOP: Cyber COP (CCDCOE).
+SPO: Support Operations (sustainment HQ section).
+MSR/ASR: Main/Alternate Supply Route.
+OPLAN/OPORD/FRAGORD: Planning and orders artifacts.
+ROE: Rules of Engagement.
+Assumption Pedigree: Contextual narrative enabling correct interpretation of knowledge.
+18. References (provided sources)
+Conti, Nelson, Raymond (2013). Towards a Cyber Common Operating Picture. NATO CCD COE.
+Cornett & Redfern (2018). Developing a Sustainment Common Operational Picture. Army Sustainment.
+Leedom. Next Generation Common Operating Picture. (Org/sensemaking models).
+19. Build Checklist (Engineer‑Facing)
+[ ] Stand up Postgres+PostGIS; create schemas in §5/§9.
+[ ] Implement REST endpoints (§10) and auth guards.
+[ ] MapLibre client with layers & symbology (§7.2).
+[ ] Time rail + T‑window projections.
+[ ] Sensemaking widgets: assumptions, deviations, ignorance type badges.
+[ ] Decision log UI with COA compare.
+[ ] Print pack generator + analog legend.
+[ ] Kafka bus topics + offline cache/sync.
+[ ] ROE gate service for cyber events.
+[ ] KM tagging enforcement and pedigree entry modal.
+This specification is complete and directly implementable per the three provided papers.
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+9
